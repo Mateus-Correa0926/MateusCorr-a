@@ -1,0 +1,62 @@
+{
+  "dataGeracao" : "2025-12-09T13:19:55.6982802",
+  "usuarios" : [ {
+    "id" : 24,
+    "nome" : "Mateus",
+    "email" : "admin@teste.com",
+    "senha" : "123456",
+    "perfil" : "ADMIN"
+  }, {
+    "id" : 25,
+    "nome" : "Administrador do Sistema",
+    "email" : "admin@garage.com",
+    "senha" : "123456",
+    "perfil" : "ADMIN"
+  }, {
+    "id" : 26,
+    "nome" : "Funcionario Padrão",
+    "email" : "funcionario@garage.com",
+    "senha" : "123456",
+    "perfil" : "FUNCIONARIO"
+  }, {
+    "id" : 27,
+    "nome" : "João da Silva",
+    "email" : "joao@garage.com",
+    "senha" : "123456",
+    "perfil" : "FUNCIONARIO"
+  } ],
+  "veiculos" : [ {
+    "id" : 26,
+    "placa" : "ABC1A23",
+    "modelo" : "Toyota Corolla XEI",
+    "ano" : 2020,
+    "valorVenda" : 92000.00,
+    "custos" : [ {
+      "id" : 11,
+      "categoria" : "MECANICO",
+      "descricao" : "Embreagem",
+      "dataCusto" : "2025-12-09",
+      "valor" : 2000.00
+    } ]
+  }, {
+    "id" : 27,
+    "placa" : "DEF2B34",
+    "modelo" : "Honda Civic Touring",
+    "ano" : 2021,
+    "valorVenda" : 115000.00,
+    "custos" : [ {
+      "id" : 12,
+      "categoria" : "MECANICO",
+      "descricao" : "Motor",
+      "dataCusto" : "2025-12-09",
+      "valor" : 3000.00
+    } ]
+  }, {
+    "id" : 28,
+    "placa" : "GHI3C45",
+    "modelo" : "Chevrolet Onix LT",
+    "ano" : 2019,
+    "valorVenda" : 52000.00,
+    "custos" : [ ]
+  } ]
+}
