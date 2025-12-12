@@ -1,0 +1,87 @@
+{
+  "dataGeracao" : "2025-12-09T22:18:14.8740346",
+  "usuarios" : [ {
+    "id" : 24,
+    "nome" : "Mateus",
+    "email" : "admin@teste.com",
+    "senha" : "123456",
+    "perfil" : "ADMIN"
+  }, {
+    "id" : 25,
+    "nome" : "Administrador do Sistema",
+    "email" : "admin@garage.com",
+    "senha" : "123456",
+    "perfil" : "ADMIN"
+  }, {
+    "id" : 26,
+    "nome" : "Funcionario Padrão",
+    "email" : "funcionario@garage.com",
+    "senha" : "123456",
+    "perfil" : "FUNCIONARIO"
+  }, {
+    "id" : 27,
+    "nome" : "João da Silva",
+    "email" : "joao@garage.com",
+    "senha" : "123456",
+    "perfil" : "FUNCIONARIO"
+  }, {
+    "id" : 28,
+    "nome" : "teste333",
+    "email" : "afydag@teste.com",
+    "senha" : "123456",
+    "perfil" : "FUNCIONARIO"
+  } ],
+  "veiculos" : [ {
+    "id" : 48,
+    "placa" : "ABC1A23",
+    "modelo" : "Toyota Corolla XEI",
+    "ano" : 2020,
+    "valorVenda" : 92000.00,
+    "custos" : [ {
+      "id" : 24,
+      "categoria" : "MECANICO",
+      "descricao" : "Embreagem",
+      "dataCusto" : "2025-12-09",
+      "valor" : 2000.00
+    }, {
+      "id" : 26,
+      "categoria" : "LIMPEZA",
+      "descricao" : "Motor",
+      "dataCusto" : "2024-12-09",
+      "valor" : 450.00
+    } ]
+  }, {
+    "id" : 49,
+    "placa" : "DEF2B34",
+    "modelo" : "Honda Civic Touring",
+    "ano" : 2021,
+    "valorVenda" : 115000.00,
+    "custos" : [ {
+      "id" : 25,
+      "categoria" : "MECANICO",
+      "descricao" : "Motor",
+      "dataCusto" : "2025-12-09",
+      "valor" : 3000.00
+    } ]
+  }, {
+    "id" : 50,
+    "placa" : "GHI3C45",
+    "modelo" : "Chevrolet Onix LT",
+    "ano" : 2019,
+    "valorVenda" : 52000.00,
+    "custos" : [ ]
+  }, {
+    "id" : 51,
+    "placa" : "ADC0987",
+    "modelo" : "Gol Quadrado malandramente",
+    "ano" : 2019,
+    "valorVenda" : 34000.00,
+    "custos" : [ {
+      "id" : 27,
+      "categoria" : "MECANICO",
+      "descricao" : "troca de oleo",
+      "dataCusto" : "2017-12-09",
+      "valor" : 350.00
+    } ]
+  } ]
+}

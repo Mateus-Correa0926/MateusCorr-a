@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Backup do Sistema</title>
+
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: light;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f5f5f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      background: #fff;
+      padding: 24px 28px 32px;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+
+    p.sub {
+      color: #6b7280;
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    button.primary {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    button.danger {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+
+    .status {
+      margin-top: 14px;
+      font-size: 0.9rem;
+    }
+
+    .ok {
+      color: #16a34a;
+    }
+
+    .err {
+      color: #dc2626;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Backup do Sistema</h1>
+    <p class="sub">Gerencie os backups dos dados da aplicação</p>
+
+    <button class="primary" onclick="gerarBackup()">
+      Gerar backup agora
+    </button>
+
+    <button class="secondary" onclick="listarBackups()">
+      Listar backups disponíveis
+    </button>
+
+    <select id="listaBackups">
+      <option value="">— selecione um backup —</option>
+    </select>
+
+    <button class="danger" onclick="restaurarBackup()">
+      Restaurar backup selecionado
+    </button>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || 'null');
+
+    if (!usuarioLogado) {
+      // se não tiver login, volta para tela de login
+      window.location.href = 'auth/login.html';
+    }
+
+    const isAdmin = usuarioLogado && usuarioLogado.perfil === 'ADMIN';
+
+    function authHeaders(extra = {}) {
+      return {
+        'X-USER-ID': usuarioLogado.id,
+        ...extra
+      };
+    }
+
+    const statusEl = document.getElementById('status');
+    const selectEl = document.getElementById('listaBackups');
+
+    function setStatus(texto, tipo) {
+      statusEl.textContent = texto;
+      statusEl.className = 'status ' + (tipo || '');
+    }
+
+    // Se não for admin, avisa e bloqueia botões
+    if (!isAdmin) {
+      setStatus('Apenas administradores podem acessar os backups.', 'err');
+      document.querySelectorAll('button').forEach(btn => btn.disabled = true);
+    }
+
+    // POST /backup/manual
+    async function gerarBackup() {
+      setStatus('Gerando backup...', '');
+      try {
+        const resp = await fetch('http://localhost:8080/backup/manual', {
+          method: 'POST',
+          headers: authHeaders()
+        });
+
+        if (!resp.ok) throw new Error();
+
+        const texto = await resp.text();
+        setStatus(texto, 'ok');
+      } catch {
+        setStatus('Erro ao gerar backup', 'err');
+      }
+    }
+
+    // GET /backup/files
+    async function listarBackups() {
+      setStatus('Carregando backups...', '');
+      selectEl.innerHTML = '<option value="">— selecione um backup —</option>';
+
+      try {
+        const resp = await fetch('http://localhost:8080/backup/files', { headers: authHeaders() });
+        if (!resp.ok) throw new Error();
+
+        const arquivos = await resp.json();
+
+        if (arquivos.length === 0) {
+          setStatus('Nenhum backup encontrado', 'err');
+          return;
+        }
+
+        arquivos.forEach(a => {
+          const opt = document.createElement('option');
+          opt.value = a;
+          opt.textContent = a;
+          selectEl.appendChild(opt);
+        });
+
+        setStatus('Backups carregados. Selecione um para restaurar.', 'ok');
+      } catch {
+        setStatus('Erro ao listar backups', 'err');
+      }
+    }
+
+    // POST /backup/restore
+    async function restaurarBackup() {
+      const arquivo = selectEl.value;
+      if (!arquivo) {
+        setStatus('Selecione um arquivo de backup para restaurar.', 'err');
+        return;
+      }
+
+      if (!confirm(`Tem certeza que deseja restaurar o backup: ${arquivo}?`)) {
+        return;
+      }
+
+      setStatus('Restaurando backup...', '');
+
+      try {
+        const resp = await fetch(
+          `http://localhost:8080/backup/restore?fileName=${encodeURIComponent(arquivo)}`,
+          { method: 'POST', headers: authHeaders() }
+        );
+
+        if (!resp.ok) throw new Error();
+
+        const texto = await resp.text();
+        setStatus(texto, 'ok');
+      } catch {
+        setStatus('Erro ao restaurar backup', 'err');
+      }
+    }
+  </script>
+
+
+</body>
+
+</html>

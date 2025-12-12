@@ -1,0 +1,307 @@
+<!-- 
+ http://localhost:8080/auth/login.html
+  -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Login - GarageVeiculos</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: light;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f5f5f7;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      padding: 24px 16px 40px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    p.sub {
+      margin: 0 0 18px;
+      color: #6b7280;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #e4e4e7;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+      padding: 18px 18px 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 500;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    input {
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      padding: 8px 10px;
+      font-size: 0.95rem;
+      background: #f9fafb;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #2563eb;
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.15);
+    }
+
+    .password-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .password-wrapper input {
+      flex: 1;
+    }
+
+    .ghost-button {
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .ghost-button:hover {
+      background: #f3f4f6;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .ghost-button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .actions button {
+      flex: 1;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button.primary {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    button.primary:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.45);
+    }
+
+    button.secondary {
+      background: #f3f4f6;
+      color: #111827;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    button.secondary:hover {
+      background: #e5e7eb;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .status {
+      min-height: 18px;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+
+    .status-error {
+      color: #b91c1c;
+    }
+
+    .status-success {
+      color: #15803d;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-container">
+    <h1>Avenida Veículos</h1>
+    <p class="sub">Acesse sua conta para gerenciar os veículos da garagem.</p>
+
+    <div class="card">
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" placeholder="seu@email.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="senha">Senha</label>
+          <div class="password-wrapper">
+            <input type="password" id="senha" placeholder="Digite sua senha" required />
+            <button type="button" class="ghost-button" id="toggleSenha">Mostrar</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="primary">Entrar</button>
+          <button type="button" class="secondary" id="goCadastro">Criar conta</button>
+        </div>
+      </form>
+
+      <div class="status status-error" id="erro"></div>
+    </div>
+  </div>
+
+  <script>
+    // limpa possível usuário logado
+    localStorage.removeItem('usuarioLogado');
+
+    const form = document.getElementById('loginForm');
+    const erroEl = document.getElementById('erro');
+    const senhaInput = document.getElementById('senha');
+    const toggleSenhaBtn = document.getElementById('toggleSenha');
+    const goCadastroBtn = document.getElementById('goCadastro');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      erroEl.textContent = '';
+
+      const email = document.getElementById('email').value.trim();
+      const senha = senhaInput.value;
+
+      if (!email || !senha) {
+        erroEl.textContent = 'Informe e-mail e senha.';
+        return;
+      }
+
+      try {
+        const resp = await fetch('http://localhost:8080/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, senha })
+        });
+
+        if (resp.ok) {
+          // login válido
+          const usuario = await resp.json();
+          localStorage.setItem('usuarioLogado', JSON.stringify(usuario));
+          window.location.href = 'veiculos.html';
+          return;
+        }
+
+        // login inválido
+        const msg = await resp.text();
+        erroEl.textContent = msg || 'E-mail ou senha inválidos';
+
+      } catch (err) {
+        console.error(err);
+        erroEl.textContent = 'Erro ao conectar com o servidor';
+      }
+    });
+
+    toggleSenhaBtn.addEventListener('click', () => {
+      const isPassword = senhaInput.type === 'password';
+      senhaInput.type = isPassword ? 'text' : 'password';
+      toggleSenhaBtn.textContent = isPassword ? 'Ocultar' : 'Mostrar';
+    });
+
+    goCadastroBtn.addEventListener('click', () => {
+      window.location.href = 'cadastro.html';
+    });
+  </script>
+
+
+
+</body>
+
+</html>

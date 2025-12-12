@@ -1,0 +1,1037 @@
+<!--
+http://localhost:8080/auth/veiculos.html
+-->
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Gestão de Veículos - GarageVeiculos</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: light dark;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f5f5f7;
+      color: #222;
+    }
+
+    .app-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    h2 {
+      margin: 24px 0 8px;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    p.sub {
+      margin: 0 0 24px;
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.3fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px 18px 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e4e4e7;
+    }
+
+    .card h2 {
+      margin-top: 0;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .status {
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      min-height: 20px;
+    }
+
+    .status span {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-success {
+      background: #ecfdf3;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .status-error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .status-info {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+      form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.9rem;
+    }
+
+    label {
+      font-weight: 500;
+      color: #374151;
+    }
+
+    input,
+    select {
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      background: #f9fafb;
+      color: #111827
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+      background: #fff;
+    }
+
+    input[readonly] {
+      background: #f3f4f6;
+      color: #6b7280;
+      cursor: not-allowed;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+    }
+
+    button.primary {
+      background: #2563eb;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+      box-shadow: none;
+      transform: none;
+    }
+
+    button:not(:disabled):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+    }
+
+    button.small {
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      box-shadow: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.85rem;
+    }
+
+    th,
+    td {
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    th {
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #e5e7eb;
+      color: #6b7280;
+    }
+
+    tr:nth-child(even) td {
+      background: #f9fafb;
+    }
+
+    tr:hover td {
+      background: #eff6ff;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: #eef2ff;
+      color: #4f46e5;
+      border: 1px solid #c7d2fe;
+    }
+
+    .pill {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #4b5563;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .pill strong {
+      font-weight: 600;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: #e5e7eb;
+      margin: 12px 0;
+    }
+
+    .muted {
+      color: #6b7280;
+      font-size: 0.8rem;
+    }
+
+    .inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .costs-table {
+      margin-top: 8px;
+    }
+
+    .empty-state {
+      font-size: 0.85rem;
+      color: #6b7280;
+      padding: 6px 0;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .header-row span {
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    .admin-backup-btn {
+      display: inline-block;
+      padding: 10px 16px;
+      background: linear-gradient(135deg, #4f46e5, #4338ca);
+      color: #fff;
+      font-weight: 600;
+      border-radius: 8px;
+      text-decoration: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .admin-backup-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-container">
+    <h1>Avenida Veículos</h1>
+
+    <!-- voltar aqui -->
+    <div style="margin: 8px 0; padding-top: 5vh;">
+      <span id="nome-usuario" class="muted"></span>
+      <button id="btn-logout" class="secondary small" style="margin-left: 8px;">
+        Sair
+      </button>
+    </div>
+
+    <div id="admin-actions" style="display: none; margin: 12px 0; padding-top: 5vh;">
+      <a href="/backup.html" class="admin-backup-btn">
+        Backup do sistema
+      </a>
+    </div>
+
+
+    <div id="global-status" class="status"></div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-header">
+          <h2>Novo Veículo</h2>
+        </div>
+        <p class="muted">
+          Preencha os dados e clique em <strong>Salvar</strong>.
+        </p>
+
+        <form id="form-novo-veiculo">
+          <div class="form-group">
+            <label for="nv-placa">Placa *</label>
+            <input id="nv-placa" name="placa" maxlength="10" required placeholder="ABC1234" />
+          </div>
+
+          <div class="form-group">
+            <label for="nv-modelo">Modelo *</label>
+            <input id="nv-modelo" name="modelo" required placeholder="Ex.: Onix LT 1.0" />
+          </div>
+
+          <div class="form-group">
+            <label for="nv-ano">Ano</label>
+            <input id="nv-ano" name="ano" type="number" min="1900" max="2100" placeholder="2020" />
+          </div>
+
+          <div class="form-group">
+            <label for="nv-valor">Valor de venda (R$)</label>
+            <input id="nv-valor" name="valorVenda" type="number" step="0.01" min="0" placeholder="45000.00" />
+          </div>
+
+          <div class="actions full-width">
+            <button type="button" class="secondary" id="btn-limpar-nv">Limpar</button>
+            <button type="submit" class="primary" id="btn-salvar-nv">Salvar veículo</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="header-row">
+            <h2>Veículos cadastrados</h2>
+            <span id="lista-resumo" class="muted"></span>
+          </div>
+          <button class="secondary small" id="btn-recarregar">
+            Atualizar lista
+          </button>
+          <button class="secondary small" id="btn-exportar">
+            Exportar planilha
+          </button>
+        </div>
+
+        <table id="tabela-veiculos">
+          <thead>
+            <tr>
+              <th>Placa</th>
+              <th>Modelo</th>
+              <th>Ano</th>
+              <th>Valor (R$)</th>
+              <th>Custos</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- -->
+          </tbody>
+        </table>
+
+        <div id="lista-vazia" class="empty-state" style="display:none;">
+          Nenhum veículo cadastrado ainda. Cadastre o primeiro ao lado. 🚗
+        </div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top: 24px;">
+      <div class="card-header">
+        <h2>Detalhes do veículo selecionado</h2>
+      </div>
+
+      <div id="detalhes-placeholder" class="empty-state">
+        Nenhum veículo selecionado. Clique em <strong>"Visualizar"</strong> em algum veículo da lista.
+      </div>
+
+      <div id="detalhes-conteudo" style="display:none;">
+        <form id="form-editar-veiculo">
+          <div class="form-group">
+            <label for="ed-placa">Placa</label>
+            <input id="ed-placa" name="placa" readonly />
+          </div>
+
+          <div class="form-group">
+            <label for="ed-modelo">Modelo</label>
+            <input id="ed-modelo" name="modelo" required />
+          </div>
+
+          <div class="form-group">
+            <label for="ed-ano">Ano</label>
+            <input id="ed-ano" name="ano" type="number" min="1900" max="2100" />
+          </div>
+
+          <div class="form-group">
+            <label for="ed-valor">Valor de venda (R$)</label>
+            <input id="ed-valor" name="valorVenda" type="number" step="0.01" min="0" />
+          </div>
+
+          <div class="actions full-width">
+            <span class="muted inline">
+              <span class="pill">
+                <strong>Obs:</strong> a placa é usada como chave e não é alterada.
+              </span>
+            </span>
+            <button type="submit" class="primary" id="btn-salvar-ed">Salvar alterações</button>
+          </div>
+        </form>
+
+        <div class="section-divider"></div>
+
+        <div class="header-row">
+          <h3 style="margin: 0;">Custos do veículo</h3>
+          <span id="resumo-custos" class="muted"></span>
+        </div>
+
+        <table id="tabela-custos" class="costs-table">
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Descrição</th>
+              <th>Valor (R$)</th>
+              <th>Data</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- -->
+          </tbody>
+        </table>
+
+        <div id="custos-vazio" class="empty-state">
+          Nenhum custo registrado para este veículo.
+        </div>
+    </section>
+
+    <section class="card" style="margin-top: 24px;">
+      <h3 style="margin-top: 18px; font-size: 1rem;">Adicionar novo custo</h3>
+      <p class="muted" style="margin-top:4px;">
+        Envia um <code>POST /veiculos/{placa}/custos</code> com categoria, descrição e valor.
+      </p>
+
+      <form id="form-novo-custo">
+        <div class="form-group">
+          <label for="nc-categoria">Categoria</label>
+          <select id="nc-categoria" name="categoria" required>
+            <option value="">Selecione...</option>
+            <option value="FUNILARIA">Funilaria</option>
+            <option value="BORRACHARIA">Borracharia</option>
+            <option value="MECANICO">Mecânico</option>
+            <option value="DOCUMENTOS">Documentos</option>
+            <option value="LIMPEZA">Limpeza</option>
+            <option value="COMBUSTIVEL">Combustível</option>
+            <option value="OUTROS">Outros</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="nc-descricao">Descrição</label>
+          <input id="nc-descricao" name="descricao" placeholder="Ex.: Troca de óleo, alinhamento..." />
+        </div>
+
+        <div class="form-group">
+          <label for="nc-valor">Valor (R$)</label>
+          <input id="nc-valor" name="valor" type="number" step="0.01" min="0" required />
+        </div>
+
+        <div class="form-group">
+          <label for="nc-data">Data do custo</label>
+          <input id="nc-data" name="dataCusto" type="date" />
+        </div>
+
+        <div class="actions full-width">
+          <button type="submit" class="primary" id="btn-salvar-custo">
+            Adicionar custo
+          </button>
+        </div>
+      </form>
+
+  </div>
+  </section>
+  </div>
+
+  <script>
+    // usuário logado
+    const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado') || 'null');
+
+    // volta para login se não tiver usuário logado
+    if (!usuarioLogado) {
+      window.location.href = 'login.html';
+    }
+
+    // vai para página de veiculos
+    const API_BASE = '/veiculos';
+
+    const isAdmin = usuarioLogado && usuarioLogado.perfil === 'ADMIN';
+
+    function authHeaders(extra = {}) {
+      return {
+        'X-USER-ID': usuarioLogado.id,
+        ...extra
+      };
+    }
+
+    // mostrar nome do usuário
+    const spanNomeUsuario = document.getElementById('nome-usuario');
+    if (spanNomeUsuario && usuarioLogado) {
+      spanNomeUsuario.textContent = `Logado como: ${usuarioLogado.nome || usuarioLogado.email}`;
+    }
+
+    // botão de sair
+    const btnLogout = document.getElementById('btn-logout');
+    if (btnLogout) {
+      btnLogout.addEventListener('click', () => {
+        localStorage.removeItem('usuarioLogado');
+        window.location.href = 'login.html';
+      });
+    }
+
+    const globalStatus = document.getElementById('global-status');
+    const tabelaVeiculosBody = document.querySelector('#tabela-veiculos tbody');
+    const listaVazia = document.getElementById('lista-vazia');
+    const listaResumo = document.getElementById('lista-resumo');
+
+    const detalhesPlaceholder = document.getElementById('detalhes-placeholder');
+    const detalhesConteudo = document.getElementById('detalhes-conteudo');
+
+    let veiculoSelecionado = null;
+
+    const btnExportar = document.getElementById('btn-exportar');
+
+
+    //só admin pode alterar de dados do veículo
+    if (!isAdmin) {
+      const btnSalvarNv = document.getElementById('btn-salvar-nv');
+      const btnSalvarEd = document.getElementById('btn-salvar-ed');
+      if (btnSalvarNv) btnSalvarNv.disabled = true;
+      if (btnSalvarEd) btnSalvarEd.disabled = true;
+    }
+
+    // só admin vê o link de backup
+    const adminActions = document.getElementById('admin-actions');
+    if (isAdmin && adminActions) {
+      adminActions.style.display = 'block';
+    }
+
+    // so admin pode exportar
+    if (btnExportar) {
+      if (!isAdmin) {
+        btnExportar.style.display = 'none';
+      }
+    }
+
+
+    function setStatus(message, type = 'info') {
+      globalStatus.innerHTML = '';
+      if (!message) return;
+      const span = document.createElement('span');
+      span.textContent = message;
+      if (type === 'success') span.className = 'status-success';
+      else if (type === 'error') span.className = 'status-error';
+      else span.className = 'status-info';
+      globalStatus.appendChild(span);
+    }
+
+    function formatCurrency(value) {
+      if (value === null || value === undefined || value === '') return '';
+      const num = Number(value);
+      if (Number.isNaN(num)) return String(value);
+      return num.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    function formatDate(isoDate) {
+      if (!isoDate) return '';
+      const d = new Date(isoDate);
+      if (Number.isNaN(d.getTime())) {
+        return String(isoDate);
+      }
+      return d.toLocaleDateString('pt-BR');
+    }
+
+    function sumValores(custos) {
+      return (custos || []).reduce((acc, c) => acc + (Number(c.valor) || 0), 0);
+    }
+
+    // listar veiculos 
+    async function carregarVeiculos() {
+      setStatus('Carregando veículos...', 'info');
+      tabelaVeiculosBody.innerHTML = '';
+      listaVazia.style.display = 'none';
+
+      try {
+        const response = await fetch(API_BASE, { headers: authHeaders() });
+        if (!response.ok) {
+          throw new Error('Erro ao buscar veículos. Código ' + response.status);
+        }
+        const veiculos = await response.json();
+
+        if (!veiculos || veiculos.length === 0) {
+          listaVazia.style.display = 'block';
+          listaResumo.textContent = 'Nenhum veículo cadastrado';
+          setStatus('Nenhum veículo cadastrado ainda.', 'info');
+          return;
+        }
+
+        // Atualiza 
+        listaResumo.textContent = `${veiculos.length} veículo(s) cadastrado(s)`;
+
+        veiculos.forEach(v => {
+          const tr = document.createElement('tr');
+
+          const tdPlaca = document.createElement('td');
+          tdPlaca.textContent = v.placa || '';
+          tr.appendChild(tdPlaca);
+
+          const tdModelo = document.createElement('td');
+          tdModelo.textContent = v.modelo || '';
+          tr.appendChild(tdModelo);
+
+          const tdAno = document.createElement('td');
+          tdAno.textContent = v.ano != null ? v.ano : '';
+          tr.appendChild(tdAno);
+
+          const tdValor = document.createElement('td');
+          tdValor.textContent = v.valorVenda != null ? formatCurrency(v.valorVenda) : '';
+          tr.appendChild(tdValor);
+
+          const tdCustos = document.createElement('td');
+          const totalCustos = sumValores(v.custos || []);
+          const qtd = (v.custos || []).length;
+          if (qtd > 0) {
+            tdCustos.innerHTML = `<span class="pill"><strong>${qtd}</strong> custo(s) · ${formatCurrency(totalCustos)}</span>`;
+          } else {
+            tdCustos.innerHTML = '<span class="muted">Sem custos</span>';
+          }
+          tr.appendChild(tdCustos);
+
+          const tdAcoes = document.createElement('td');
+          const btn = document.createElement('button');
+          btn.textContent = 'Visualizar';
+          btn.className = 'secondary small';
+          btn.addEventListener('click', () => selecionarVeiculo(v.placa));
+          tdAcoes.appendChild(btn);
+          tr.appendChild(tdAcoes);
+
+          tabelaVeiculosBody.appendChild(tr);
+        });
+
+        setStatus('Lista de veículos carregada com sucesso.', 'success');
+      } catch (err) {
+        console.error(err);
+        setStatus('Falha ao carregar veículos: ' + err.message, 'error');
+      }
+    }
+
+    async function exportarPlanilha() {
+      try {
+        setStatus('Gerando planilha de veículos e custos...', 'info');
+
+        const response = await fetch(`${API_BASE}/export`, {
+          method: 'GET',
+          headers: authHeaders()
+        });
+
+        if (!response.ok) {
+          throw new Error('Erro ao exportar. Código ' + response.status);
+        }
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'veiculos_custos.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        window.URL.revokeObjectURL(url);
+        setStatus('Planilha exportada com sucesso.', 'success');
+      } catch (err) {
+        console.error(err);
+        setStatus('Falha ao exportar planilha: ' + err.message, 'error');
+      }
+    }
+
+
+    // visualizar veiculo
+    async function selecionarVeiculo(placa) {
+      if (!placa) return;
+      setStatus(`Carregando detalhes do veículo ${placa}...`, 'info');
+
+      detalhesPlaceholder.style.display = 'none';
+      detalhesConteudo.style.display = 'none';
+
+      try {
+        const response = await fetch(`${API_BASE}/${encodeURIComponent(placa)}`, { headers: authHeaders() });
+        if (response.status === 404) {
+          setStatus('Veículo não encontrado.', 'error');
+          return;
+        }
+        if (!response.ok) {
+          throw new Error('Erro ao buscar veículo. Código ' + response.status);
+        }
+
+        const veiculo = await response.json();
+        veiculoSelecionado = veiculo;
+        preencherDetalhesVeiculo(veiculo);
+        setStatus(`Veículo ${placa} carregado.`, 'success');
+      } catch (err) {
+        console.error(err);
+        setStatus('Falha ao carregar detalhes do veículo: ' + err.message, 'error');
+      }
+    }
+
+    function preencherDetalhesVeiculo(veiculo) {
+      detalhesPlaceholder.style.display = 'none';
+      detalhesConteudo.style.display = 'block';
+
+      document.getElementById('ed-placa').value = veiculo.placa || '';
+      document.getElementById('ed-modelo').value = veiculo.modelo || '';
+      document.getElementById('ed-ano').value = veiculo.ano != null ? veiculo.ano : '';
+      document.getElementById('ed-valor').value = veiculo.valorVenda != null ? veiculo.valorVenda : '';
+
+      // tabela de custos
+      const tbody = document.querySelector('#tabela-custos tbody');
+      tbody.innerHTML = '';
+      const custos = veiculo.custos || [];
+
+      const custosVazio = document.getElementById('custos-vazio');
+      const resumoCustos = document.getElementById('resumo-custos');
+
+      if (custos.length === 0) {
+        custosVazio.style.display = 'block';
+        resumoCustos.textContent = '0 custos registrados';
+      } else {
+        custosVazio.style.display = 'none';
+
+        let total = 0;
+        custos.forEach(c => {
+          const tr = document.createElement('tr');
+
+          const tdCat = document.createElement('td');
+          tdCat.textContent = c.categoria || '';
+          tr.appendChild(tdCat);
+
+          const tdDesc = document.createElement('td');
+          tdDesc.textContent = c.descricao || '';
+          tr.appendChild(tdDesc);
+
+          const tdVal = document.createElement('td');
+          tdVal.textContent = c.valor != null ? formatCurrency(c.valor) : '';
+          tr.appendChild(tdVal);
+
+          const tdData = document.createElement('td');
+          tdData.textContent = c.dataCusto ? formatDate(c.dataCusto) : '';
+          tr.appendChild(tdData);
+
+          tbody.appendChild(tr);
+
+          total += Number(c.valor) || 0;
+        });
+
+        resumoCustos.textContent = `${custos.length} custo(s) · Total: ${formatCurrency(total)}`;
+      }
+    }
+
+    // cadastro de novo veículo
+    const formNovoVeiculo = document.getElementById('form-novo-veiculo');
+    const btnSalvarNv = document.getElementById('btn-salvar-nv');
+    const btnLimparNv = document.getElementById('btn-limpar-nv');
+
+    btnLimparNv.addEventListener('click', () => {
+      formNovoVeiculo.reset();
+    });
+
+    formNovoVeiculo.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const placa = document.getElementById('nv-placa').value.trim().toUpperCase();
+      const modelo = document.getElementById('nv-modelo').value.trim();
+      const anoStr = document.getElementById('nv-ano').value.trim();
+      const valorStr = document.getElementById('nv-valor').value.trim();
+
+      if (!placa || !modelo) {
+        setStatus('Placa e modelo são obrigatórios para cadastro.', 'error');
+        return;
+      }
+
+      const dto = {
+        placa,
+        modelo,
+        ano: anoStr ? Number(anoStr) : null,
+        valorVenda: valorStr ? Number(valorStr) : null
+      };
+
+      btnSalvarNv.disabled = true;
+      setStatus('Salvando novo veículo...', 'info');
+
+      try {
+        const response = await fetch(API_BASE, {
+          method: 'POST',
+          headers: authHeaders({
+            'Content-Type': 'application/json'
+          }),
+          body: JSON.stringify(dto)
+        });
+
+        if (response.status === 409) {
+          setStatus('Já existe um veículo com essa placa (placa duplicada).', 'error');
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error('Erro ao cadastrar veículo. Código ' + response.status);
+        }
+
+        const veiculoCriado = await response.json();
+        setStatus(`Veículo ${veiculoCriado.placa} cadastrado com sucesso.`, 'success');
+        formNovoVeiculo.reset();
+        carregarVeiculos();
+      } catch (err) {
+        console.error(err);
+        setStatus('Falha ao cadastrar veículo: ' + err.message, 'error');
+      } finally {
+        btnSalvarNv.disabled = false;
+      }
+    });
+
+    // atualização de veículo
+    const formEditarVeiculo = document.getElementById('form-editar-veiculo');
+    const btnSalvarEd = document.getElementById('btn-salvar-ed');
+
+    formEditarVeiculo.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!veiculoSelecionado) {
+        setStatus('Nenhum veículo selecionado para edição.', 'error');
+        return;
+      }
+
+      const placa = document.getElementById('ed-placa').value.trim();
+      const modelo = document.getElementById('ed-modelo').value.trim();
+      const anoStr = document.getElementById('ed-ano').value.trim();
+      const valorStr = document.getElementById('ed-valor').value.trim();
+
+      const dto = {
+        modelo,
+        ano: anoStr ? Number(anoStr) : null,
+        valorVenda: valorStr ? Number(valorStr) : null
+      };
+
+      btnSalvarEd.disabled = true;
+      setStatus(`Salvando alterações do veículo ${placa}...`, 'info');
+
+      try {
+        const response = await fetch(`${API_BASE}/${encodeURIComponent(placa)}`, {
+          method: 'PUT',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(dto)
+        });
+
+        if (response.status === 404) {
+          setStatus('Veículo não encontrado para atualização.', 'error');
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error('Erro ao atualizar veículo. Código ' + response.status);
+        }
+
+        const veiculoAtualizado = await response.json();
+        veiculoSelecionado = veiculoAtualizado;
+        preencherDetalhesVeiculo(veiculoAtualizado);
+        carregarVeiculos();
+        setStatus(`Veículo ${placa} atualizado com sucesso.`, 'success');
+      } catch (err) {
+        console.error(err);
+        setStatus('Falha ao atualizar veículo: ' + err.message, 'error');
+      } finally {
+        btnSalvarEd.disabled = false;
+      }
+    });
+
+    // adicionar novo custo
+    const formNovoCusto = document.getElementById('form-novo-custo');
+    const btnSalvarCusto = document.getElementById('btn-salvar-custo');
+
+    formNovoCusto.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!veiculoSelecionado) {
+        setStatus('Selecione um veículo antes de adicionar custos.', 'error');
+        return;
+      }
+
+      const placa = veiculoSelecionado.placa;
+
+      const categoria = document.getElementById('nc-categoria').value;
+      const descricao = document.getElementById('nc-descricao').value.trim();
+      const valorStr = document.getElementById('nc-valor').value.trim();
+      const dataStr = document.getElementById('nc-data').value;
+
+      if (!categoria || !valorStr) {
+        setStatus('Categoria e valor são obrigatórios para o custo.', 'error');
+        return;
+      }
+
+      const dto = {
+        categoria,
+        descricao,
+        valor: Number(valorStr),
+        dataCusto: dataStr || null
+      };
+
+      btnSalvarCusto.disabled = true;
+      setStatus(`Adicionando custo ao veículo ${placa}...`, 'info');
+
+      try {
+        const response = await fetch(`${API_BASE}/${encodeURIComponent(placa)}/custos`, {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(dto)
+        });
+
+        if (response.status === 404) {
+          setStatus('Veículo não encontrado para adicionar custo.', 'error');
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error('Erro ao adicionar custo. Código ' + response.status);
+        }
+
+        await response.json();
+        setStatus('Custo adicionado com sucesso.', 'success');
+        formNovoCusto.reset();
+
+        // recarrega detalhes do veículo selecionado
+        selecionarVeiculo(placa);
+        carregarVeiculos();
+      } catch (err) {
+        console.error(err);
+        setStatus('Falha ao adicionar custo: ' + err.message, 'error');
+      } finally {
+        btnSalvarCusto.disabled = false;
+      }
+    });
+
+
+    // atualizar lista de veículos
+    document.getElementById('btn-recarregar').addEventListener('click', carregarVeiculos);
+
+    if (btnExportar && isAdmin) {
+      btnExportar.addEventListener('click', exportarPlanilha);
+    }
+
+
+
+    (async function init() {
+      // Testa ping 
+      try {
+        const resp = await fetch(`${API_BASE}/ping`, { headers: authHeaders() });
+        if (resp.ok) {
+          const txt = await resp.text();
+          setStatus('Conectado à API: ' + txt, 'success');
+        } else {
+          setStatus('API respondeu com código ' + resp.status + '. Verifique o backend.', 'error');
+        }
+      } catch (e) {
+        setStatus('Não foi possível conectar à API. Verifique se o Spring Boot está rodando.', 'error');
+      }
+
+      carregarVeiculos();
+    })();
+  </script>
+
+</body>
+
+</html>
