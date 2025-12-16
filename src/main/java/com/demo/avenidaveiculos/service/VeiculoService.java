@@ -13,6 +13,11 @@ import com.demo.avenidaveiculos.entity.Veiculo;
 import com.demo.avenidaveiculos.repository.CustoRepository;
 import com.demo.avenidaveiculos.repository.VeiculoRepository;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.demo.avenidaveiculos.dto.AtualizarCustoDTO;
+
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -79,4 +84,33 @@ public class VeiculoService {
 
         return custo;
     }
+
+    @SuppressWarnings("null")
+    @Transactional
+    public void removerCusto(Long custoId) {
+        Custo custo = custoRepository.findById(custoId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Custo não encontrado"));
+
+        custoRepository.delete(custo);
+    }
+
+    @SuppressWarnings("null")
+    @Transactional
+    public Custo atualizarCusto(Long custoId, AtualizarCustoDTO dto) {
+        Custo custo = custoRepository.findById(custoId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Custo não encontrado"));
+
+        // Atualiza campos (mantém o veículo como está)
+        if (dto.getCategoria() != null)
+            custo.setCategoria(dto.getCategoria());
+        if (dto.getDescricao() != null)
+            custo.setDescricao(dto.getDescricao());
+        if (dto.getDataCusto() != null)
+            custo.setDataCusto(dto.getDataCusto());
+        if (dto.getValor() != null)
+            custo.setValor(dto.getValor());
+
+        return custoRepository.save(custo);
+    }
+
 }

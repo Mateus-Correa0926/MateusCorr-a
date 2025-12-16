@@ -326,6 +326,37 @@ http://localhost:8080/auth/veiculos.html
       transform: translateY(-2px);
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
     }
+
+    button.danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .45);
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    .modal-content {
+      max-width: 520px;
+      margin: 8vh auto;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, .22);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
   </style>
 </head>
 
@@ -478,6 +509,7 @@ http://localhost:8080/auth/veiculos.html
               <th>Descrição</th>
               <th>Valor (R$)</th>
               <th>Data</th>
+              <th>Ações</th>
             </tr>
           </thead>
           <tbody>
@@ -536,6 +568,50 @@ http://localhost:8080/auth/veiculos.html
   </div>
   </section>
   </div>
+
+  <div class="modal" id="modal-editar-custo">
+    <div class="modal-content">
+      <h3 style="margin-top:0;">Editar custo</h3>
+
+      <input type="hidden" id="ec-id" />
+
+      <form id="form-editar-custo">
+        <div class="form-group">
+          <label for="ec-categoria">Categoria</label>
+          <select id="ec-categoria" required>
+            <option value="FUNILARIA">Funilaria</option>
+            <option value="BORRACHARIA">Borracharia</option>
+            <option value="MECANICO">Mecânico</option>
+            <option value="DOCUMENTOS">Documentos</option>
+            <option value="LIMPEZA">Limpeza</option>
+            <option value="COMBUSTIVEL">Combustível</option>
+            <option value="OUTROS">Outros</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="ec-descricao">Descrição</label>
+          <input id="ec-descricao" />
+        </div>
+
+        <div class="form-group">
+          <label for="ec-valor">Valor (R$)</label>
+          <input id="ec-valor" type="number" step="0.01" min="0" required />
+        </div>
+
+        <div class="form-group">
+          <label for="ec-data">Data do custo</label>
+          <input id="ec-data" type="date" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary" onclick="fecharModalEditarCusto()">Cancelar</button>
+          <button type="submit" class="primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
 
   <script>
     // usuário logado
@@ -815,6 +891,23 @@ http://localhost:8080/auth/veiculos.html
           tdData.textContent = c.dataCusto ? formatDate(c.dataCusto) : '';
           tr.appendChild(tdData);
 
+          // NOVO: ações
+          const tdAcoes = document.createElement('td');
+
+          const btnEditar = document.createElement('button');
+          btnEditar.textContent = 'Editar';
+          btnEditar.className = 'secondary small';
+          btnEditar.addEventListener('click', () => abrirModalEditarCusto(c));
+          tdAcoes.appendChild(btnEditar);
+
+          const btnDel = document.createElement('button');
+          btnDel.textContent = 'Excluir';
+          btnDel.className = 'danger small';
+          btnDel.addEventListener('click', () => excluirCusto(c.id));
+          tdAcoes.appendChild(btnDel);
+
+          tr.appendChild(tdAcoes);
+
           tbody.appendChild(tr);
 
           total += Number(c.valor) || 0;
@@ -1030,6 +1123,97 @@ http://localhost:8080/auth/veiculos.html
 
       carregarVeiculos();
     })();
+
+
+    function abrirModalEditarCusto(custo) {
+      const modal = document.getElementById('modal-editar-custo');
+      document.getElementById('ec-id').value = custo.id;
+      document.getElementById('ec-categoria').value = custo.categoria || 'OUTROS';
+      document.getElementById('ec-descricao').value = custo.descricao || '';
+      document.getElementById('ec-valor').value = custo.valor != null ? custo.valor : '';
+      document.getElementById('ec-data').value = custo.dataCusto || '';
+      modal.style.display = 'block';
+    }
+
+    function fecharModalEditarCusto() {
+      document.getElementById('modal-editar-custo').style.display = 'none';
+    }
+
+    // Fecha clicando fora
+    document.getElementById('modal-editar-custo').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-editar-custo') fecharModalEditarCusto();
+    });
+
+    document.getElementById('form-editar-custo').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const id = document.getElementById('ec-id').value;
+      const payload = {
+        categoria: document.getElementById('ec-categoria').value,
+        descricao: document.getElementById('ec-descricao').value.trim(),
+        valor: Number(document.getElementById('ec-valor').value),
+        dataCusto: document.getElementById('ec-data').value || null
+      };
+
+      setStatus('Salvando edição do custo...', 'info');
+
+      try {
+        const resp = await fetch(`${API_BASE}/custos/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(payload)
+        });
+
+        if (resp.status === 404) {
+          setStatus('Custo não encontrado para edição.', 'error');
+          return;
+        }
+        if (!resp.ok) throw new Error('Erro ao editar custo. Código ' + resp.status);
+
+        fecharModalEditarCusto();
+
+        // recarrega detalhes e lista
+        await selecionarVeiculo(veiculoSelecionado.placa);
+        await carregarVeiculos();
+
+        setStatus('Custo atualizado com sucesso.', 'success');
+      } catch (err) {
+        console.error(err);
+        setStatus('Falha ao editar custo: ' + err.message, 'error');
+      }
+    });
+
+    async function excluirCusto(id) {
+      if (!veiculoSelecionado) return;
+
+      const ok = confirm(`Deseja realmente excluir o custo #${id}?`);
+      if (!ok) return;
+
+      setStatus('Excluindo custo...', 'info');
+
+      try {
+        const resp = await fetch(`${API_BASE}/custos/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: authHeaders()
+        });
+
+        if (resp.status === 404) {
+          setStatus('Custo não encontrado para exclusão.', 'error');
+          return;
+        }
+        if (!resp.ok) throw new Error('Erro ao excluir custo. Código ' + resp.status);
+
+        // recarrega detalhes e lista
+        await selecionarVeiculo(veiculoSelecionado.placa);
+        await carregarVeiculos();
+
+        setStatus('Custo excluído com sucesso.', 'success');
+      } catch (err) {
+        console.error(err);
+        setStatus('Falha ao excluir custo: ' + err.message, 'error');
+      }
+    }
+
   </script>
 
 </body>

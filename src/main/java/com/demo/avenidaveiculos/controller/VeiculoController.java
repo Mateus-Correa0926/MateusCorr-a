@@ -10,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
+import com.demo.avenidaveiculos.dto.AtualizarCustoDTO;
 
 import com.demo.avenidaveiculos.dto.NovoCustoDTO;
 import com.demo.avenidaveiculos.dto.NovoVeiculoDTO;
@@ -186,8 +187,28 @@ public class VeiculoController {
         }
     }
 
+    @DeleteMapping("/custos/{id}")
+    public ResponseEntity<Void> removerCusto(
+            @PathVariable Long id,
+            @RequestHeader("X-USER-ID") Long usuarioId) {
 
-    //GET http://localhost:8080/veiculos/ping - teste postaman
+        validarUsuarioLogado(usuarioId, false); // todos podem
+        veiculoService.removerCusto(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/custos/{id}")
+    public ResponseEntity<Custo> atualizarCusto(
+            @PathVariable Long id,
+            @RequestBody AtualizarCustoDTO dto,
+            @RequestHeader("X-USER-ID") Long usuarioId) {
+
+        validarUsuarioLogado(usuarioId, false); // todos podem
+        Custo atualizado = veiculoService.atualizarCusto(id, dto);
+        return ResponseEntity.ok(atualizado);
+    }
+
+    // GET http://localhost:8080/veiculos/ping - teste postaman
     @GetMapping("/ping")
     public String ping(@RequestHeader("X-USER-ID") Long usuarioId) {
         validarUsuarioLogado(usuarioId, false);
